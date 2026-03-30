@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Her Glow Ritual — Daily Timer</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Her Glow">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#120A07">
+<link rel="manifest" id="pwa-manifest">
+<link rel="apple-touch-icon" id="apple-touch-icon">
+<link rel="icon" type="image/png" id="favicon">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500;600&family=Cormorant+Garamond:ital,wght@1,300;1,400&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  :root{--cream:#FDF6EE;--blush:#E8C4B8;--rose:#C4836A;--deep:#2C1810;--mocha:#6B3F2A;--gold:#D4A853;--soft:#F5E6DC;--muted:#9B7B6E;--dbg:#120A07;--dcard:#1E1008;--dcard2:#261408;--dborder:rgba(232,196,184,0.1);--green:#7A9E7E;}
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:var(--dbg);color:var(--cream);font-family:"DM Sans",sans-serif;min-height:100vh;overflow-x:hidden;}
+  body::before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse at 15% 0%,rgba(196,131,106,0.08) 0%,transparent 55%),radial-gradient(ellipse at 85% 100%,rgba(212,168,83,0.05) 0%,transparent 55%);pointer-events:none;z-index:0;}
+  .app{position:relative;z-index:1;max-width:500px;margin:0 auto;min-height:100vh;}
+  .app-header{text-align:center;padding:44px 24px 22px;border-bottom:1px solid var(--dborder);}
+  .app-eyebrow{font-family:"DM Mono",monospace;font-size:9px;letter-spacing:.4em;text-transform:uppercase;color:var(--rose);margin-bottom:10px;}
+  .app-title{font-family:"Playfair Display",serif;font-size:clamp(30px,6vw,42px);font-weight:700;color:var(--cream);line-height:1.1;margin-bottom:5px;}
+  .app-title em{font-style:italic;color:var(--blush);}
+  .app-sub{font-family:"Cormorant Garamond",serif;font-style:italic;font-size:15px;color:var(--muted);}
+  .time-tabs{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--dborder);}
+  .time-tab{padding:13px;border:none;cursor:pointer;font-family:"DM Sans",sans-serif;font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;transition:all .3s;background:var(--dbg);color:var(--muted);text-align:center;border-bottom:2px solid transparent;}
+  .time-tab .ti{font-size:18px;display:block;margin-bottom:3px;}
+  .time-tab.active{color:var(--cream);border-bottom-color:var(--rose);background:var(--dcard);}
+  .day-row{display:flex;gap:5px;padding:12px 14px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--dborder);background:var(--dcard);}
+  .day-row::-webkit-scrollbar{display:none;}
+  .day-pill{flex-shrink:0;padding:7px 11px;border-radius:20px;border:1.5px solid var(--dborder);cursor:pointer;font-family:"DM Mono",monospace;font-size:10px;text-transform:uppercase;transition:all .2s;background:transparent;color:var(--muted);position:relative;}
+  .day-pill.active{background:var(--rose);border-color:var(--rose);color:white;}
+  .day-pill.gym::after{content:"\1F4AA";font-size:8px;position:absolute;top:-5px;right:-3px;}
+  .mode-bar{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;padding:12px 14px;background:var(--dbg);border-bottom:1px solid var(--dborder);}
+  .mbtn{padding:9px 6px;border-radius:10px;border:1.5px solid var(--dborder);cursor:pointer;font-family:"DM Sans",sans-serif;font-size:10px;font-weight:600;transition:all .25s;background:transparent;color:var(--muted);text-align:center;}
+  .mbtn .mi{font-size:15px;display:block;margin-bottom:2px;}
+  .mbtn.active{background:var(--dcard2);color:var(--cream);border-color:var(--rose);}
+  .sum-card{margin:12px 14px;background:linear-gradient(135deg,rgba(196,131,106,.13),rgba(212,168,83,.07));border:1px solid rgba(196,131,106,.25);border-radius:16px;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;}
+  .sc-lbl{font-family:"DM Mono",monospace;font-size:8px;letter-spacing:.3em;text-transform:uppercase;color:var(--muted);margin-bottom:4px;}
+  .sc-dur{font-family:"Playfair Display",serif;font-size:22px;font-weight:700;color:var(--gold);line-height:1;}
+  .sc-type{font-size:11px;color:var(--muted);margin-top:3px;font-family:"DM Mono",monospace;letter-spacing:.05em;}
+  .sbtn{flex-shrink:0;padding:11px 18px;background:var(--rose);color:white;border:none;border-radius:12px;font-family:"DM Sans",sans-serif;font-size:12px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;cursor:pointer;transition:all .2s;box-shadow:0 4px 16px rgba(196,131,106,.28);}
+  .sbtn:hover{background:#B8725E;transform:translateY(-1px);}
+  .preview{padding:0 14px 100px;}
+  .ph{display:flex;align-items:center;gap:10px;margin:18px 0 8px;}
+  .phl{flex:1;height:1px;background:var(--dborder);}
+  .phn{font-family:"DM Mono",monospace;font-size:9px;letter-spacing:.28em;text-transform:uppercase;color:var(--muted);white-space:nowrap;}
+  .srow{display:flex;align-items:flex-start;gap:11px;padding:11px 13px;background:var(--dcard);border:1px solid var(--dborder);border-radius:12px;margin-bottom:7px;}
+  .srow.done{opacity:.3;}.srow.done .srn{text-decoration:line-through;}
+  .srow.cur{border-color:rgba(196,131,106,.45);background:rgba(196,131,106,.08);}
+  .srchk{width:20px;height:20px;border-radius:50%;border:1.5px solid var(--dborder);display:flex;align-items:center;justify-content:center;font-size:9px;flex-shrink:0;margin-top:1px;color:var(--rose);}
+  .srow.done .srchk{background:var(--rose);border-color:var(--rose);color:white;}
+  .src{flex:1;min-width:0;}
+  .srn{font-size:12px;font-weight:600;color:var(--cream);margin-bottom:1px;}
+  .srd{font-size:10px;color:var(--muted);line-height:1.4;}
+  .srdur{font-family:"DM Mono",monospace;font-size:9px;color:var(--muted);flex-shrink:0;margin-top:2px;}
+  #av{display:none;position:fixed;inset:0;background:var(--dbg);z-index:100;overflow-y:auto;}
+  #av.vis{display:block;}
+  .av-inner{position:relative;z-index:1;max-width:500px;margin:0 auto;}
+  .av-sticky{position:sticky;top:0;background:var(--dbg);z-index:10;padding:14px 16px 10px;border-bottom:1px solid var(--dborder);}
+  .av-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;}
+  .av-meta{font-family:"DM Mono",monospace;font-size:9px;letter-spacing:.22em;text-transform:uppercase;color:var(--rose);}
+  .av-exit{padding:5px 12px;border:1.5px solid var(--dborder);border-radius:20px;background:transparent;color:var(--muted);font-family:"DM Mono",monospace;font-size:9px;letter-spacing:.15em;text-transform:uppercase;cursor:pointer;transition:all .2s;}
+  .av-exit:hover{border-color:var(--rose);color:var(--rose);}
+  .av-nr{display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;}
+  .av-rn{font-family:"Playfair Display",serif;font-size:14px;font-weight:700;color:var(--cream);}
+  .av-sc{font-family:"DM Mono",monospace;font-size:9px;color:var(--muted);}
+  .av-pt{height:3px;background:var(--dborder);border-radius:2px;overflow:hidden;}
+  .av-pf{height:100%;background:linear-gradient(90deg,var(--rose),var(--gold));border-radius:2px;transition:width .5s ease;}
+  /* fstrip: done-by + shift controls */
+  .fstrip{margin:10px 16px;display:flex;justify-content:space-between;align-items:center;background:var(--dcard);border:1px solid var(--dborder);border-radius:12px;padding:10px 14px;}
+  .fsl{font-family:"DM Mono",monospace;font-size:8px;letter-spacing:.28em;text-transform:uppercase;color:var(--muted);margin-bottom:3px;}
+  .fst{font-family:"Playfair Display",serif;font-size:20px;font-weight:700;color:var(--gold);}
+  .fsr-col{display:flex;flex-direction:column;align-items:flex-end;gap:5px;}
+  .fsr{font-family:"DM Mono",monospace;font-size:9px;color:var(--muted);text-align:right;}
+  .ts-row{display:flex;gap:5px;}
+  .tsbtn{padding:3px 9px;border:1.5px solid var(--dborder);border-radius:8px;background:transparent;color:var(--muted);font-family:"DM Mono",monospace;font-size:9px;cursor:pointer;transition:all .18s;letter-spacing:.04em;}
+  .tsbtn:hover{border-color:var(--rose);color:var(--rose);}
+  .ccw{padding:10px 16px 0;}
+  .cc{background:var(--dcard2);border:1.5px solid rgba(196,131,106,.35);border-radius:20px;padding:20px 18px;position:relative;overflow:hidden;}
+  .cc::before{content:"";position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--rose),var(--gold));}
+  .cc-ph{font-family:"DM Mono",monospace;font-size:8px;letter-spacing:.32em;text-transform:uppercase;color:var(--rose);margin-bottom:6px;}
+  .cc-nm{font-family:"Playfair Display",serif;font-size:19px;font-weight:700;color:var(--cream);line-height:1.2;margin-bottom:4px;}
+  .cc-eta{font-family:"DM Mono",monospace;font-size:9px;color:var(--gold);opacity:.75;margin-bottom:10px;letter-spacing:.04em;}
+  .cc-dt{font-family:"Cormorant Garamond",serif;font-style:italic;font-size:14px;color:var(--muted);line-height:1.65;margin-bottom:16px;}
+  .rw{display:flex;justify-content:center;margin-bottom:16px;}
+  .rc{position:relative;width:108px;height:108px;}
+  .rc svg{position:absolute;top:0;left:0;transform:rotate(-90deg);}
+  .rbg{fill:none;stroke:rgba(232,196,184,.08);stroke-width:5;}
+  .rfg{fill:none;stroke:var(--rose);stroke-width:5;stroke-linecap:round;transition:stroke-dashoffset 1s linear;}
+  .rfg.warn{stroke:var(--gold);}
+  .ri{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+  .rd{font-family:"DM Mono",monospace;font-size:24px;color:var(--cream);line-height:1;letter-spacing:.04em;}
+  .ru{font-family:"DM Mono",monospace;font-size:8px;color:var(--muted);letter-spacing:.2em;text-transform:uppercase;margin-top:3px;}
+  .mbdb{width:100%;padding:12px;background:rgba(122,158,126,.12);border:1.5px solid rgba(122,158,126,.3);color:#A8C8AA;border-radius:11px;font-family:"DM Sans",sans-serif;font-size:12px;font-weight:600;cursor:pointer;transition:all .2s;margin-bottom:10px;}
+  .mbdb:hover{background:rgba(122,158,126,.2);}
+  .ccc{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;}
+  .cb{padding:10px 6px;border-radius:9px;border:1.5px solid var(--dborder);background:transparent;color:var(--cream);font-family:"DM Sans",sans-serif;font-size:11px;font-weight:600;cursor:pointer;transition:all .18s;text-align:center;}
+  .cb:hover{border-color:var(--rose);color:var(--rose);}
+  .cb.pri{background:var(--rose);border-color:var(--rose);color:white;}
+  .cb:disabled{opacity:.22;cursor:not-allowed;}
+  .aaw{padding:14px 16px 100px;}
+  .aat{font-family:"DM Mono",monospace;font-size:9px;letter-spacing:.3em;text-transform:uppercase;color:var(--muted);margin-bottom:10px;}
+  .dscr{margin:18px 16px;background:linear-gradient(135deg,rgba(122,158,126,.1),rgba(196,131,106,.07));border:1.5px solid rgba(122,158,126,.2);border-radius:20px;padding:34px 20px;text-align:center;display:none;}
+  .dscr.vis{display:block;}
+  .de{font-size:42px;margin-bottom:12px;}
+  .dt{font-family:"Playfair Display",serif;font-size:24px;font-weight:700;color:var(--cream);margin-bottom:5px;}
+  .dt em{font-style:italic;color:var(--blush);}
+  .dsb{font-family:"Cormorant Garamond",serif;font-style:italic;font-size:15px;color:var(--muted);margin-bottom:20px;line-height:1.6;max-width:320px;margin-left:auto;margin-right:auto;}
+  .dss{display:flex;gap:8px;justify-content:center;margin-bottom:22px;}
+  .ds{background:var(--dcard);border:1px solid var(--dborder);border-radius:12px;padding:12px 10px;flex:1;text-align:center;}
+  .dsv{font-family:"DM Mono",monospace;font-size:17px;color:var(--gold);margin-bottom:3px;}
+  .dsl{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;}
+  .dbb{width:100%;padding:13px;background:transparent;border:1.5px solid var(--rose);color:var(--rose);border-radius:12px;font-family:"DM Sans",sans-serif;font-size:12px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;cursor:pointer;transition:all .2s;}
+  .dbb:hover{background:var(--rose);color:white;}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+  .fi{animation:fadeUp .3s ease both;}
+  @keyframes sp{0%,100%{box-shadow:0 0 0 0 rgba(196,131,106,.2)}50%{box-shadow:0 0 0 10px rgba(196,131,106,0)}}
+  .pls{animation:sp 2s ease infinite;border-radius:50%;}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="app-header">
+    <div class="app-eyebrow">&#10022; Her Glow Ritual &#10022;</div>
+    <div class="app-title">Daily <em>Ritual</em></div>
+    <div class="app-sub">morning &amp; night &mdash; show up for yourself every day</div>
+  </div>
+  <div class="time-tabs">
+    <button class="time-tab active" id="tab-m" onclick="setTime('morning')"><span class="ti">&#9728;&#65039;</span>Morning</button>
+    <button class="time-tab" id="tab-n" onclick="setTime('night')"><span class="ti">&#127769;</span>Night</button>
+  </div>
+  <div class="day-row" id="day-row"></div>
+  <div class="mode-bar">
+    <button class="mbtn active" id="mode-full" onclick="setMode('full')"><span class="mi">&#128081;</span>Full Slay</button>
+    <button class="mbtn" id="mode-soft" onclick="setMode('soft')"><span class="mi">&#127800;</span>Soft Girl</button>
+    <button class="mbtn" id="mode-bare" onclick="setMode('bare')"><span class="mi">🕯️</span>Bare Min</button>
+  </div>
+  <div class="sum-card">
+    <div>
+      <div class="sc-lbl">&#10022; Today&#39;s Ritual &#10022;</div>
+      <div class="sc-dur" id="sc-dur">&mdash; min</div>
+      <div class="sc-type" id="sc-type">&mdash;</div>
+    </div>
+    <button class="sbtn" onclick="startR()">Begin &rarr;</button>
+  </div>
+  <div class="preview" id="preview"></div>
+</div>
+
+<div id="av">
+<div class="av-inner">
+  <div class="av-sticky">
+    <div class="av-top">
+      <div class="av-meta" id="av-meta">Monday &middot; Full Slay</div>
+      <button class="av-exit" onclick="exitR()">&#10005; Exit</button>
+    </div>
+    <div class="av-nr">
+      <div class="av-rn" id="av-rn">Morning Ritual</div>
+      <div class="av-sc" id="av-sc">Step 1 of 12</div>
+    </div>
+    <div class="av-pt"><div class="av-pf" id="av-pf" style="width:0%"></div></div>
+  </div>
+  <div class="fstrip">
+    <div>
+      <div class="fsl">Done by</div>
+      <div class="fst" id="av-ft">&mdash;</div>
+    </div>
+    <div class="fsr-col">
+      <div class="fsr" id="av-rm">&mdash; min left</div>
+      <div class="ts-row">
+        <button class="tsbtn" onclick="shiftTime(-300)">&minus;5m</button>
+        <button class="tsbtn" onclick="shiftTime(300)">+5m</button>
+      </div>
+    </div>
+  </div>
+  <div class="ccw" id="ccw"></div>
+  <div class="aaw">
+    <div class="aat">&#10022; All Steps</div>
+    <div id="av-list"></div>
+  </div>
+  <div class="dscr" id="dscr">
+    <div class="de" id="de">&#127800;</div>
+    <div class="dt">Ritual <em>Complete</em></div>
+    <div class="dsb" id="dsb">You showed up for yourself.</div>
+    <div class="dss">
+      <div class="ds"><div class="dsv" id="dsv1">&mdash;</div><div class="dsl">Finished</div></div>
+      <div class="ds"><div class="dsv" id="dsv2">&mdash;</div><div class="dsl">Minutes</div></div>
+      <div class="ds"><div class="dsv" id="dsv3">&mdash;</div><div class="dsl">Steps</div></div>
+    </div>
+    <button class="dbb" onclick="exitR()">&larr; Back to Rituals</button>
+  </div>
+</div>
+</div>
+
+<script>
+// ─── PWA Icon ──────────────────────────────────────────────────────────────
+function rrect(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);ctx.quadraticCurveTo(x+w,y,x+w,y+r);ctx.lineTo(x+w,y+h-r);ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);ctx.lineTo(x+r,y+h);ctx.quadraticCurveTo(x,y+h,x,y+h-r);ctx.lineTo(x,y+r);ctx.quadraticCurveTo(x,y,x+r,y);ctx.closePath();}
+function buildIcon(){
+  const S=512,cx=256,c=document.createElement('canvas');c.width=S;c.height=S;const ctx=c.getContext('2d');
+  rrect(ctx,0,0,S,S,108);const bgG=ctx.createRadialGradient(cx,190,0,cx,280,320);bgG.addColorStop(0,'#2C1810');bgG.addColorStop(1,'#080301');ctx.fillStyle=bgG;ctx.fill();
+  ctx.save();const halo=ctx.createRadialGradient(cx,210,0,cx,210,155);halo.addColorStop(0,'rgba(212,168,83,0.30)');halo.addColorStop(0.5,'rgba(196,131,106,0.10)');halo.addColorStop(1,'rgba(212,168,83,0)');ctx.fillStyle=halo;ctx.beginPath();ctx.ellipse(cx,210,160,180,0,0,Math.PI*2);ctx.fill();ctx.restore();
+  ctx.save();rrect(ctx,207,296,98,160,14);const candleG=ctx.createLinearGradient(207,0,305,0);candleG.addColorStop(0,'#3A1F10');candleG.addColorStop(0.35,'#5C3020');candleG.addColorStop(1,'#2A1408');ctx.fillStyle=candleG;ctx.fill();ctx.restore();
+  ctx.save();rrect(ctx,225,304,15,148,5);const hiG=ctx.createLinearGradient(225,0,240,0);hiG.addColorStop(0,'rgba(232,196,184,0.20)');hiG.addColorStop(1,'rgba(232,196,184,0)');ctx.fillStyle=hiG;ctx.fill();ctx.restore();
+  ctx.save();ctx.globalAlpha=0.93;ctx.fillStyle='#E8C4B8';ctx.beginPath();ctx.ellipse(cx,297,51,11,0,0,Math.PI*2);ctx.fill();ctx.globalAlpha=0.16;ctx.fillStyle='#2C1810';ctx.beginPath();ctx.ellipse(cx,303,44,6,0,0,Math.PI*2);ctx.fill();ctx.restore();
+  ctx.save();ctx.strokeStyle='#180804';ctx.lineWidth=5;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(cx,256);ctx.quadraticCurveTo(cx+5,268,cx,278);ctx.stroke();ctx.globalAlpha=0.75;ctx.fillStyle='#D4A853';ctx.beginPath();ctx.arc(cx,256,4,0,Math.PI*2);ctx.fill();ctx.restore();
+  ctx.save();ctx.globalAlpha=0.42;ctx.fillStyle='#C4836A';ctx.beginPath();ctx.moveTo(cx,132);ctx.bezierCurveTo(cx-34,164,cx-48,204,cx-28,236);ctx.bezierCurveTo(cx-14,260,cx+14,260,cx+28,236);ctx.bezierCurveTo(cx+48,204,cx+34,164,cx,132);ctx.fill();ctx.restore();
+  ctx.save();const flG=ctx.createLinearGradient(cx,146,cx,258);flG.addColorStop(0,'#FDF6EE');flG.addColorStop(0.3,'#D4A853');flG.addColorStop(1,'#C4836A');ctx.fillStyle=flG;ctx.beginPath();ctx.moveTo(cx,148);ctx.bezierCurveTo(cx-25,176,cx-36,210,cx-20,235);ctx.bezierCurveTo(cx-10,252,cx+10,252,cx+20,235);ctx.bezierCurveTo(cx+36,210,cx+25,176,cx,148);ctx.fill();ctx.restore();
+  ctx.save();const cG=ctx.createRadialGradient(cx,222,2,cx,208,58);cG.addColorStop(0,'#FFFFFF');cG.addColorStop(0.4,'#FDF6EE');cG.addColorStop(1,'rgba(253,246,238,0)');ctx.fillStyle=cG;ctx.beginPath();ctx.moveTo(cx,176);ctx.bezierCurveTo(cx-13,196,cx-16,218,cx-8,234);ctx.bezierCurveTo(cx-4,243,cx+4,243,cx+8,234);ctx.bezierCurveTo(cx+16,218,cx+13,196,cx,176);ctx.fill();ctx.restore();
+  function sparkle(sx,sy,sz,col,alpha){ctx.save();ctx.globalAlpha=alpha;ctx.strokeStyle=col;ctx.lineWidth=3;ctx.lineCap='round';const d=sz/2;ctx.beginPath();ctx.moveTo(sx-d,sy-d);ctx.lineTo(sx+d,sy+d);ctx.stroke();ctx.beginPath();ctx.moveTo(sx+d,sy-d);ctx.lineTo(sx-d,sy+d);ctx.stroke();ctx.lineWidth=2;ctx.globalAlpha=alpha*0.45;ctx.beginPath();ctx.moveTo(sx,sy-sz);ctx.lineTo(sx,sy+sz);ctx.stroke();ctx.beginPath();ctx.moveTo(sx-sz,sy);ctx.lineTo(sx+sz,sy);ctx.stroke();ctx.restore();}
+  sparkle(146,170,13,'#D4A853',0.88);sparkle(364,186,9,'#C4836A',0.72);sparkle(174,364,7,'#D4A853',0.52);sparkle(348,346,6,'#E8C4B8',0.40);sparkle(392,268,5,'#D4A853',0.32);
+  [[146,194,'#D4A853',4,0.65],[365,214,'#C4836A',3,0.50],[172,390,'#D4A853',3,0.36]].forEach(([dx,dy,col,r,a])=>{ctx.save();ctx.globalAlpha=a;const dg=ctx.createRadialGradient(dx,dy,0,dx,dy,r*3.5);dg.addColorStop(0,col);dg.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=dg;ctx.beginPath();ctx.arc(dx,dy,r*3.5,0,Math.PI*2);ctx.fill();ctx.fillStyle=col;ctx.beginPath();ctx.arc(dx,dy,r,0,Math.PI*2);ctx.fill();ctx.restore();});
+  return c.toDataURL('image/png');
+}
+function setupPWA(){try{const u=buildIcon();document.getElementById('apple-touch-icon').href=u;document.getElementById('favicon').href=u;const m={name:'Her Glow Ritual',short_name:'Her Glow',description:'Daily morning & night ritual timer',start_url:'.',display:'standalone',background_color:'#120A07',theme_color:'#120A07',orientation:'portrait',icons:[{src:u,sizes:'512x512',type:'image/png',purpose:'any maskable'}]};const b=new Blob([JSON.stringify(m)],{type:'application/manifest+json'});document.getElementById('pwa-manifest').href=URL.createObjectURL(b);}catch(e){console.warn('PWA:',e);}}
+
+// ─── Data ──────────────────────────────────────────────────────────────────
+const GYM=['monday','thursday','saturday'];
+const DAYS=[{id:'monday',l:'Mon',f:'Monday'},{id:'tuesday',l:'Tue',f:'Tuesday'},{id:'wednesday',l:'Wed',f:'Wednesday'},{id:'thursday',l:'Thu',f:'Thursday'},{id:'friday',l:'Fri',f:'Friday'},{id:'saturday',l:'Sat',f:'Saturday'},{id:'sunday',l:'Sun',f:'Sunday'}];
+function S(n,p,d,dur,t=true){return{name:n,phase:p,detail:d,duration:dur,timed:t};}
+
+// ── Morning skincare (no lash serum — that's night only) ──
+function getAMSkin(m){
+  if(m==='full')return[
+    S('LRP Cleanser','✨ Skincare','Gentle cleanse. Lukewarm water. 60 second massage. Pat dry.',90),
+    S('Niacinamide Serum','✨ Skincare','2-3 drops. Press into skin. Focus dark spots. Non-negotiable morning step.',60),
+    S('Caffeine Eye Serum','✨ Skincare','Tap gently around orbital bone. Ring finger. Never drag.',30),
+    S('Hyaluronic Acid','✨ Skincare','On slightly damp skin. All over face and neck. That dewy plump look.',45),
+    S('Vitamin C Serum','✨ Skincare','Thin layer all over or spot treat. Vitamin C + SPF = hyperpigmentation cannot win.',45),
+    S('Moisturizer','✨ Skincare','Warm between fingertips and press in. Neck and jawline too.',45),
+    S('SPF 30+ — Non-Negotiable ☀️','✨ Skincare','Two finger rule. Face, neck, ears. Adapalene at night = more sun sensitive. This protects all your work.',60),
+  ];
+  if(m==='soft')return[
+    S('LRP Cleanser','✨ Skincare','Gentle cleanse. Pat dry.',90),
+    S('Niacinamide Serum','✨ Skincare','Press in. Your most important morning serum.',60),
+    S('Hyaluronic Acid','✨ Skincare','Damp skin. All over face and neck.',45),
+    S('Moisturizer + SPF','✨ Skincare','Moisturize then sunscreen. Non-negotiable pair.',90),
+  ];
+  return[S('Cleanse + Niacinamide + SPF','✨ Skincare','Quick cleanse. Niacinamide. Moisturizer with SPF. Your skin still progresses.',120)];
+}
+
+// ── Morning routine ──
+function getMorning(day,m){
+  const gym=GYM.includes(day),full=m==='full',soft=m==='soft',bare=m==='bare';
+  if(gym){
+    let s=[
+      S('Wake Up & Make Your Bed 🛏️','🌅 Rise','Immediately. Before your phone. A made bed sets the energy for the entire day.',120),
+      S('Drink a Full Glass of Water 💧','🌅 Rise','Before anything else. Your skin and brain both need it.',60),
+      S('Brush Teeth + Tongue Scrape','🦷 Hygiene','Tongue scrape first — removes overnight bacteria. Then brush full 2 minutes.',150),
+    ];
+    if(!bare)s.push(S('Affirmation — Say It Out Loud 🌿','🌿 Mindset','"I am building the body and life I want." One affirmation, out loud, mirror. 60 seconds.',60));
+    s.push(
+      S('Get Into Workout Clothes 👟','💪 Prep','Your gym fit, sneakers, hair secured. Feel like that girl before you leave.',300,false),
+      S('Pre-Workout Snack 🍌','🍽️ Fuel','Something light — banana, almonds, toast with peanut butter. Fuel before you perform.',600,false),
+    );
+    if(full)s.push(S('Morning Supplements 💊','💊 Supplements','Take your morning supplements with water before gym.',120));
+    s.push(
+      S('Walk to Gym 🚶🏽‍♀️','💪 Warm-Up','5 minute walk. Body warming up before you even get there. Ease in.',300),
+      S('🏋🏽 GYM — Minimum 1 Hour','💪 Workout','Every session compounds into the body in your vision board. You are building.',3600),
+      S('Walk Home from Gym 🚶🏽‍♀️','💪 Cool Down','5 minute walk back. Active recovery. Let your heart rate come down. You did that.',300),
+      S('Protein Shake 🥤','🍽️ Recovery','Make it right, drink all of it, don\'t rush. Muscles are absorbing it most in this window. Take the full time.',1200,false),
+    );
+    if(!bare)s.push(S('Supplements (if not taken pre-gym)','💊 Supplements','Skipped before gym? Take now with your shake.',60,false));
+    if(full)s.push(S('Dry Brush Pre-Shower','🪥 Body Care','Long strokes toward heart. Thighs, arms, booty. Skin is warm from gym — circulation already up.',180));
+    s.push(
+      S('Shower','🚿 Body Care',full
+        ?'Dove Sensitive first with net sponge — cleanse off the work. Then Caress Shea Brown Sugar on arms, neck, shoulders, let sit 30 sec. Lume on pits, vulva, underboob, crack — let sit 30 sec. All in one shower, no need to get back in.'
+        :'Dove Sensitive with net sponge. Lume on pits, vulva, underboob, crack — let sit 30 sec. Rinse everything well.',
+        full?540:420),
+      S('Rinse + Pat Dry','🚿 Body Care','Thorough rinse of everything. Pat dry — never rub. Leave slightly damp for products.',60),
+    );
+    if(full||soft)s.push(
+      S('EOS Vanilla Cashmere — All Over','🧴 Body Moisture','First layer on damp skin. Buttery softness base. Every single day.',120),
+      S('Eucerin — Knees & Elbows Only','🧴 Body Moisture','Targeted only — too thick for all over. Knees, elbows, and any very dry patches.',45),
+    );
+    if(full)s.push(S('Vanilla Body Oil — Seal & Glow','🧴 Body Moisture','Few drops down legs and arms over lotion. Oil seals it all in.',60));
+    s.push(
+      S('Sunscreen ☀️ + Deodorant','🧴 Body Moisture','SPF on exposed areas. Deodorant last. Non-negotiable pair.',60),
+      S('Jojoba Oil — Intimate Care 🌸','🌸 Intimate','On damp external skin after patting dry. Pubic mound and outer area only. Lume already did the cleansing in the shower — this is just your moisture layer.',full?60:45),
+      S('Cotton Underwear 🩲','🌸 Intimate','Cotton only. Always. Lets skin breathe all day.',20,false),
+    );
+    if(full||soft)s.push(S('Quick Foot Moisture','🦶🏽 Feet','Eucerin on heels and rough spots. 30 seconds. Feet are in a transformation.',60));
+    s.push(...getAMSkin(m));
+    if(full)s.push(S('Gua Sha + Lip Treatment 💋','✨ Beauty Ritual','Gua sha upward strokes 2 minutes. Jawline, cheekbones, neck. Sculpted glow. Then a thick lip treatment or balm — glossy lips out the door.',180));
+    if(full||soft)s.push(S('Lip Treatment + Hydrating Mist ✨','✨ Beauty Ritual','Thick lip balm or treatment. Then spritz a hydrating face mist over your finished skin. Dewy and locked in. Main character energy.',45,false));
+    s.push(
+      S('Get Dressed 👗','🪞 Out the Door','Full outfit. Jewelry. Shoes. Look at yourself — you trained, you glowed up, you showed up. That is the vision board.',600,false),
+      S('Pack Your Bag 👜','🪞 Out the Door','Keys, phone, wallet, headphones, water bottle, lip balm. Prepared women move differently.',120,false),
+    );
+    if(full||soft)s.push(S('Eat Breakfast 🍳','🍽️ Nourish','A real meal. Protein, something green. You worked out and did your full ritual. Honor that.',1200,false));
+    return s;
+  } else {
+    let s=[
+      S('Wake Up & Make Your Bed 🛏️','🌅 Rise','Immediately. Before your phone. First win of the day.',120),
+      S('Drink a Full Glass of Water 💧','🌅 Rise','Before anything else. Brain and skin both need it.',60),
+      S('Brush Teeth + Tongue Scrape','🦷 Hygiene','Tongue scrape first. Then brush 2 full minutes.',150),
+    ];
+    if(!bare)s.push(S('Affirmations + Set Intention 🌿','🌿 Mindset','"Today I show up as the woman I am becoming." Out loud. Mirror. 60 seconds.',60));
+    s.push(S('Morning Supplements 💊','💊 Supplements','Take your morning supplements with a full glass of water.',120));
+    if(full)s.push(S('Dry Brush','🪥 Body Care','Long strokes toward heart. Thighs, arms, booty. Circulation. Glow from underneath.',180));
+    s.push(
+      S('Shower','🚿 Body Care',full
+        ?'Dove Sensitive first with net sponge. Then Caress Shea Brown Sugar on arms, neck, shoulders — let sit 30 sec. Lume on pits, vulva, underboob, crack — let sit 30 sec. All in one shower.'
+        :'Dove Sensitive with net sponge. Lume on pits, vulva, underboob, crack — let sit 30 sec. Everything done in here.',
+        full?480:360),
+      S('Rinse + Pat Dry','🚿 Body Care','Thorough rinse. Pat dry. Leave slightly damp.',60),
+    );
+    if(full||soft)s.push(
+      S('EOS Vanilla Cashmere — All Over','🧴 Body Moisture','First layer on damp skin all over. Buttery softness base.',120),
+      S('Eucerin — Knees & Elbows Only','🧴 Body Moisture','Targeted only — too thick for all over. Knees, elbows, dry patches.',45),
+    );
+    if(full)s.push(S('Vanilla Body Oil — Seal & Glow','🧴 Body Moisture','Few drops over the lotion. Seal and shine.',60));
+    s.push(
+      S('Sunscreen ☀️ + Deodorant','🧴 Body Moisture','SPF then deodorant. Non-negotiable pair.',60),
+      S('Jojoba Oil — Intimate Care 🌸','🌸 Intimate','On damp external skin. Pubic mound and outer area. Lume already cleansed in the shower — this is your moisture layer.',full?60:45),
+      S('Cotton Underwear','🌸 Intimate','Cotton only. Always.',20,false),
+    );
+    if(full||soft)s.push(S('Quick Foot Moisture','🦶🏽 Feet','Eucerin on heels. 30 seconds.',60));
+    s.push(...getAMSkin(m));
+    if(full)s.push(S('Gua Sha + Lip Treatment 💋','✨ Beauty Ritual','Gua sha upward 2 minutes. Jaw, cheekbones, neck. Sculpted glow. Thick lip treatment after.',180));
+    if(full||soft)s.push(S('Lip Treatment + Hydrating Mist ✨','✨ Beauty Ritual','Thick lip balm. Then a spritz of hydrating face mist to set your skin. Dewy and done.',45,false));
+    s.push(
+      S('Get Dressed 👗','🪞 Out the Door','Full outfit. Jewelry. Shoes. You did your full ritual. Look at yourself — that person is that girl.',600,false),
+      S('Check Your Bag 👜','🪞 Out the Door','Keys, phone, wallet, headphones, water bottle. Prepared.',120,false),
+    );
+    if(full||soft)s.push(S('Eat Breakfast 🍳','🍽️ Nourish','Protein, something whole. Your skin is built on what you eat.',900,false));
+    return s;
+  }
+}
+
+// ── Night body care ──
+function getBodyNight(day,m){
+  const full=m==='full',soft=m==='soft';
+  // sh = shower steps + rinse + post-shower products
+  function sh(ins,post){return[...ins,S('Rinse + Pat Dry','🚿 Body Care','Thorough rinse. Pat dry. Leave slightly damp.',60),...post];}
+
+  if(day==='monday')return sh([
+    ...(full?[S('Dry Brush','🪥 Body Care','Long strokes toward heart. Monday night boost. Glow from underneath.',180)]:[]),
+    S('Net Sponge + Dove Sensitive','🚿 Body Care','Gentle only — AmLactin handles the chemical exfoliation. No harsh scrubbing tonight.',full?300:240),
+    S('Lume — Pits, Vulva, Underboob, Crack','🚿 Body Care','Every shower. Let sit 30 seconds. All of it — in the shower.',60),
+  ],[
+    S('AmLactin 12%','🧴 Body Care','Legs, arms, booty, all dark areas. On damp skin. Texture eraser and hyperpigmentation fader.',60,false),
+    S('AmLactin Dry Time ⏳','🧴 Body Care','WAIT 5-10 minutes fully. Do not layer yet. Do intimate care or skincare during this window.',600),
+    S("Palmer's Skin Therapy Oil","🧴 Body Care","After AmLactin is completely dry. All over. Fades scars. Adds glow. Keeps tattoos vibrant.",60,false),
+    S('Cocoa Butter — Thighs, Booty, Chest','🧴 Body Care','Layer over the Palmer\'s on your biggest skin areas.',60,false),
+    S('Eucerin — Knees, Elbows, Feet','🧴 Body Care','Targeted only. Too thick for all over. These three spots only.',45,false),
+  ]);
+
+  if(day==='tuesday')return sh([
+    S('Silicone Scrubber + Luciderm','🚿 Body Care','Gentle circular motions. Tuesday replenishes what Monday opened up.',full?360:300),
+    S('Lume — Pits, Vulva, Underboob, Crack','🚿 Body Care','Every shower. Let sit 30 seconds.',60),
+  ],[
+    S('Luciderm + Glycerin Drop — All Over','🧴 Body Care','Mix a drop of glycerin into Luciderm. Glycerin pulls moisture from the air into skin. Apply all over damp skin.',90,false),
+    S("Palmer's Skin Therapy Oil","🧴 Body Care",'Over the Luciderm. Seals everything in. Tattoos drinking it up.',60,false),
+    S('Cocoa Butter — Thighs, Booty, Chest','🧴 Body Care','Rich layer on your biggest areas.',60,false),
+    S('Eucerin — Knees, Elbows, Feet','🧴 Body Care','Targeted. These three spots.',45,false),
+  ]);
+
+  if(day==='wednesday')return sh([
+    S('Silicone Scrubber + BIYOM Acne Wash','🚿 Body Care','Chest, back, shoulders, booty. Let sit 30 seconds. Body acne does not take nights off.',full?360:300),
+    S('Lume — Pits, Vulva, Underboob, Crack','🚿 Body Care','Every shower. 30 seconds.',60),
+  ],[
+    S('Luciderm + Glycerin Drop — All Over','🧴 Body Care','No oils tonight — let the BIYOM actives work. Luciderm + glycerin is your moisture tonight.',90,false),
+    S('Eucerin — Knees, Elbows, Feet','🧴 Body Care','Targeted only. Three spots.',45,false),
+    S('Aquaphor — Cracked or Extra Dry Spots','🧴 Body Care','Only where truly cracked. Not all over.',30,false),
+  ]);
+
+  if(day==='thursday')return sh([
+    ...(full?[S('Dry Brush — Gentle Pass','🪥 Body Care','Second dry brush of the week. Long gentle strokes toward heart.',180)]:[]),
+    S('Net Sponge + Caress Shea Brown Sugar','🚿 Body Care','Scent and softness. Let sit 30 seconds.',full?360:300),
+    S('Lume — Pits, Vulva, Underboob, Crack','🚿 Body Care','Every shower. 30 seconds.',60),
+  ],[
+    S('Luciderm + Glycerin Drop — All Over','🧴 Body Care','All over on damp skin first.',90,false),
+    S("Palmer's Skin Therapy Oil","🧴 Body Care",'Over the Luciderm. Tattoo focus. Keep that ink looking fresh.',60,false),
+    S('Cocoa Butter — Thighs, Booty, Chest','🧴 Body Care','Rich hydration on your biggest skin areas.',60,false),
+    S('Eucerin — Knees, Elbows, Feet','🧴 Body Care','Targeted. Three spots only.',45,false),
+  ]);
+
+  if(day==='friday')return sh([
+    S('Net Sponge + Dove Sensitive','🚿 Body Care','Gentle — AmLactin handles the exfoliation.',full?300:240),
+    S('Lume — Pits, Vulva, Underboob, Crack','🚿 Body Care','Every shower. 30 seconds.',60),
+  ],[
+    S('AmLactin 12%','🧴 Body Care','Second AmLactin hit of the week. This is where texture fading compounds. Apply and wait.',60,false),
+    S('AmLactin Dry Time ⏳','🧴 Body Care','5-10 minutes. Do not layer yet. Intimate care or skincare during this window.',600),
+    S('Luciderm + Glycerin Drop — All Over','🧴 Body Care','After AmLactin is dry. All over on damp skin.',90,false),
+    S("Palmer's Skin Therapy Oil","🧴 Body Care",'Seal it all in.',60,false),
+    S('Cocoa Butter — Thighs, Booty, Chest','🧴 Body Care','Layer over the Palmer\'s on your biggest areas.',60,false),
+    S('Eucerin — Knees, Elbows, Feet','🧴 Body Care','Three spots. Targeted.',45,false),
+    S('Aquaphor — Extra Rough Spots','🧴 Body Care','Anywhere cracked or very rough.',30,false),
+  ]);
+
+  if(day==='saturday')return sh([
+    S('Silicone Scrubber + Caress or Luciderm','🚿 Body Care','Light cleanse to prep for the peel shot. Let chemical do the work tonight.',full?360:300),
+    S('Lume — Pits, Vulva, Underboob, Crack','🚿 Body Care','Every shower. 30 seconds.',60),
+  ],[
+    S('Medicube Body Peel Shot ⏳','🧴 Body Care','Apply to legs, arms, thighs, booty. Leave 2-3 minutes then rinse thoroughly. Deeper exfoliation.',180),
+    S('Luciderm + Glycerin Drop — All Over','🧴 Body Care','Freshly exfoliated skin absorbs everything deeper right now. Apply all over.',90,false),
+    S("Palmer's Skin Therapy Oil","🧴 Body Care",'Over the Luciderm. Seal and glow.',60,false),
+    S('Cocoa Butter — Thighs, Booty, Arms','🧴 Body Care','Rich layer on every area the peel shot just treated.',60,false),
+    S('Eucerin — Knees, Elbows, Feet','🧴 Body Care','Targeted. Three spots.',45,false),
+  ]);
+
+  // sunday
+  return sh([
+    S('Silicone Scrubber + Dove Sensitive','🚿 Body Care','Sunday is rest. Gentlest combo. No exfoliants. Let skin breathe after a full week.',full?360:300),
+    S('Lume — Pits, Vulva, Underboob, Crack','🚿 Body Care','Every shower. 30 seconds.',60),
+  ],[
+    S('Luciderm + Glycerin Drop — All Over','🧴 Body Care','Full body. Deep hydration and barrier support. Sunday is pure restoration.',90,false),
+    S("Palmer's Skin Therapy Oil","🧴 Body Care",'Over the Luciderm. Seal everything in. Tattoos vibrant.',60,false),
+    S('Cocoa Butter — Thighs, Arms, Booty','🧴 Body Care','Rich layer where your skin works hardest.',60,false),
+    S('Eucerin — Knees, Elbows, Feet','🧴 Body Care','Three spots. Targeted. Wake up soft.',45,false),
+  ]);
+}
+
+// ── Night skincare — lash serum mandatory every night ──
+function getSkinNight(day,m){
+  const full=m==='full',soft=m==='soft';
+  const adap=['monday','wednesday'].includes(day);
+  const red=['tuesday','sunday'].includes(day);
+
+  // Mandatory, non-optional, every single night
+  const lash=S('Babe Lash + Ordinary Lash Serum 💕','✨ Skincare','Babe Lash on the roots. Ordinary lash serum on the lashes. Both. Every single night without exception. This is what is growing your lashes and it is not optional.',60,false);
+
+  let steps;
+  if(adap){
+    if(full)steps=[
+      S('Double Cleanse — Oil then LRP','✨ Skincare','Oil cleanser first if you wore SPF. Then LRP. Pat completely dry. Skin MUST be bone dry before Adapalene.',120),
+      S('Dry Skin Wait ⏳','✨ Skincare','10-15 minutes fully dry. Do NOT rush this. The difference between Adapalene working and irritating is this wait.',720),
+      S('Adapalene — Pea Size ONLY','✨ Skincare','One pea size for the entire face. Spread thin. Avoid eye corners, nose corners, lips. Less is more.',60,false),
+      S('Eye Cream or Caffeine Serum','✨ Skincare','Choose ONE. Eye cream if dry. Caffeine if puffy. Never both.',30,false),
+      S('B5 LPS — Barrier Protection','✨ Skincare','Always after Adapalene. Always. This prevents peeling.',30,false),
+    ];
+    else if(soft)steps=[
+      S('LRP Cleanser + Full Dry','✨ Skincare','Cleanse. Wait until completely dry.',120),
+      S('Dry Skin Wait ⏳','✨ Skincare','Wait fully dry. Non-negotiable.',720),
+      S('Adapalene + B5 LPS','✨ Skincare','Pea size. Spread thin. B5 immediately after.',60,false),
+    ];
+    else steps=[
+      S('Cleanse + Dry Wait','✨ Skincare','Cleanse then wait completely dry.',120),
+      S('Dry Wait ⏳','✨ Skincare','Fully dry before Adapalene.',720),
+      S('Adapalene + B5 LPS','✨ Skincare','Pea size. B5 after.',60,false),
+    ];
+  } else if(red){
+    if(full)steps=[
+      S('LRP Cleanser','✨ Skincare','Gentle cleanse. Clean base for the pad.',90),
+      S('Medicube Red Pad ⏳','✨ Skincare','Swipe gently upward. T-zone and congested areas. 2-3 passes max. Actives sit 1-2 minutes.',120),
+      S('B5 LPS — Always After Pads','✨ Skincare','Seals moisture back in. Never skip after pads.',30,false),
+      S('Eye Cream','✨ Skincare','Tap gently around orbital bone.',30,false),
+      S('Rosehip Oil — Cheeks Only','✨ Skincare','Optional. Only if dry. 2-3 drops cheeks only.',20,false),
+    ];
+    else if(soft)steps=[
+      S('LRP + Red Pad ⏳','✨ Skincare','Cleanse then Red Pad gentle swipe. Let sit 1-2 min.',120),
+      S('B5 LPS','✨ Skincare','Always after pads.',30,false),
+    ];
+    else steps=[
+      S('Cleanse + Red Pad + B5','✨ Skincare','Cleanse. One swipe. B5. Done.',120),
+    ];
+  } else {
+    // recovery nights (thu, fri, sat)
+    if(full)steps=[
+      S('LRP Cleanser','✨ Skincare','Gentle cleanse. Soft hands. Recovery night — giving back to skin that has been working hard.',90),
+      S('PDRN Pink Pad ⏳','✨ Skincare','Swipe gently upward. Glow restoration. Let sit 1-2 minutes. Skin drinking in everything.',120),
+      S('Eye Cream','✨ Skincare','Recovery night = eye cream. Richer and more nourishing.',30,false),
+      S('B5 LPS','✨ Skincare','After every pad. Always.',30,false),
+      S('Rosehip Oil — Cheeks Only','✨ Skincare','Optional. If dry. Press — do not rub.',20,false),
+    ];
+    else if(soft)steps=[
+      S('LRP + PDRN Pink Pad ⏳','✨ Skincare','Cleanse then Pink Pad. Let sit 1-2 min.',120),
+      S('B5 LPS','✨ Skincare','After pads. Always.',30,false),
+    ];
+    else steps=[
+      S('Cleanse + Pink Pad + B5','✨ Skincare','Cleanse. One swipe. B5. Recovery counts.',120),
+    ];
+  }
+  return [...steps, lash];
+}
+
+// ── Full night routine ──
+function getNight(day,m){
+  const full=m==='full',soft=m==='soft',bare=m==='bare';
+  const body=getBodyNight(day,m);
+  const skin=getSkinNight(day,m);
+
+  // gather step always first
+  const gather=[
+    S('Gather Your Night Things 🧺','🌙 Prep','Lay out your products in order. Set out your socks. Get your reading ready. A prepared space is a peaceful ritual — 2 minutes now saves 10 minutes of scrambling.',120,false),
+  ];
+
+  // teeth after bodycare, before skincare
+  const teeth=[
+    S('Brush Teeth + Tongue Scrape 🦷','🦷 Hygiene','Tongue scrape first. Brush full 2 minutes. Non-negotiable — morning AND night. Fresh mouth going into your skin routine.',150),
+  ];
+
+  // intimate care — Lume was already done in the shower, this is post-shower only
+  let intimate=[];
+  if(full)intimate=[
+    S('Tranexamic + Niacinamide Serum','🌸 Intimate','One product with both. Pubic mound, outer bikini line, inner thighs. Never inside. Let fully absorb. Fades hyperpigmentation and friction darkening at once.',90),
+    S('Shea Butter or CeraVe — External','🌸 Intimate','Fragrance-free only. Pubic mound, outer labia, inner thighs. Daily hydration builds that soft puffy look.',60),
+    S('Jojoba Oil Seal','🌸 Intimate','Few drops pressed gently over moisturizer. Seals everything in overnight.',30),
+    S('Cotton or Nothing Overnight','🌸 Intimate','Let skin breathe. Working quietly every single night.',15,false),
+  ];
+  else if(soft)intimate=[
+    S('Tranexamic + Niacinamide Serum','🌸 Intimate','Pubic mound and inner thighs. One product, both benefits. Non-negotiable.',90),
+    S('Shea Butter — External','🌸 Intimate','Unscented. Pubic mound and inner thighs.',60),
+    S('Cotton or Free','🌸 Intimate','Let skin breathe overnight.',15,false),
+  ];
+  else intimate=[
+    S('Jojoba + Shea Butter — External','🌸 Intimate','Jojoba first then shea butter on external skin. Hydration always.',60),
+  ];
+
+  let feet=[];
+  if(full)feet=[
+    S('AmLactin — Heels & Rough Areas','🦶🏽 Feet','Heels, balls of feet, rough patches. Lactic acid dissolves roughness while you sleep.',300),
+    S('Eucerin — All Over Foot','🦶🏽 Feet','After AmLactin absorbs. All over — top, bottom, between toes. Feet get Eucerin all over, just not body.',60,false),
+    S('Aquaphor — Heels & Cracks','🦶🏽 Feet','Generous layer on cracked areas. Occlusive seal.',30,false),
+    S('Cotton Socks ON 🧦','🦶🏽 Feet','On immediately. Moisture chamber overnight. Most impactful thing you can do for your feet.',15,false),
+  ];
+  else if(soft)feet=[
+    S('AmLactin + Eucerin + Aquaphor on Feet','🦶🏽 Feet','AmLactin on rough areas, Eucerin all over foot, Aquaphor on heels.',360),
+    S('Cotton Socks ON 🧦','🦶🏽 Feet','Non-negotiable. Every single night.',15,false),
+  ];
+  else feet=[
+    S('Aquaphor + Socks','🦶🏽 Feet','Aquaphor on heels. Socks on. Transforms feet in 1-2 weeks.',30,false),
+  ];
+
+  const supps=[S('Night Supplements 💊','💊 Supplements','Take your night supplements with a full glass of water. Body is about to do its repair work.',120)];
+
+  let wind=[];
+  if(full)wind=[
+    S('Lip Mask 💋','✨ Beauty Wind Down','Thick overnight lip mask or treatment. Waking up with soft lips is a lifestyle.',20,false),
+    S('📖 Reading — 30 Minutes','📚 Wind Down','Phone on Do Not Disturb. No scrolling. 30 minutes every night is 18 books a year.',1800),
+    S('Gratitude + Intentions for Tomorrow 🌿','🌙 Sleep','Three things you are grateful for. One intention for tomorrow. Write it or say it out loud.',180),
+    S('Lights Out 🌙','🌙 Sleep','Phone away. Eye mask on. Weighted blanket. You did everything tonight. Rest is the transformation.',30,false),
+  ];
+  else if(soft)wind=[
+    S('📖 Reading — 30 Minutes','📚 Wind Down','Phone down. 30 minutes of reading. Your mind grows every night you do this.',1800),
+    S('Gratitude + Lights Out 🌙','🌙 Sleep','One thing you are grateful for. One intention for tomorrow. Phone away. Good night.',120),
+  ];
+  else wind=[
+    S('📖 Reading — 30 Minutes','📚 Wind Down','30 minutes. Phone down. You showed up tonight.',1800),
+    S('Lights Out 🌙','🌙 Sleep','Rest. You did the work. Good night.',30,false),
+  ];
+
+  // ORDER: gather → body → teeth → skin → intimate → feet → supps → wind
+  return[...gather,...body,...teeth,...skin,...intimate,...feet,...supps,...wind];
+}
+
+function nightTheme(d){return{monday:'Texture Fader 🧪',tuesday:'Barrier Queen 🥵',wednesday:'Acne Buster 🌌',thursday:'Smooth & Soft 🧴',friday:'Dessert Day 🌸',saturday:'Deep Clean 🛁',sunday:'Soft Reset 🧽'}[d]||'';}
+
+// ─── State ─────────────────────────────────────────────────────────────────
+const ti=new Date().getDay()===0?6:new Date().getDay()-1;
+let cTime='morning',cDay=DAYS[ti].id,cMode='full';
+let aSteps=[],sIdx=0,sLeft=0,sTotal=0,tInt=null,isRun=false,sTime=null;
+let timeShift=0; // seconds of manual schedule adjustment
+
+// ─── Time helpers ──────────────────────────────────────────────────────────
+function remSecs(){return aSteps.slice(sIdx+1).reduce((a,s)=>a+s.duration,0)+sLeft;}
+function fTimeFromNow(addSecs){
+  const d=new Date();
+  d.setSeconds(d.getSeconds()+addSecs+timeShift);
+  let h=d.getHours(),mi=d.getMinutes();
+  const ap=h>=12?'PM':'AM';h=h%12||12;
+  return h+':'+mi.toString().padStart(2,'0')+' '+ap;
+}
+function updFinish(){
+  document.getElementById('av-ft').textContent=fTimeFromNow(remSecs());
+  document.getElementById('av-rm').textContent=remT();
+}
+function shiftTime(delta){
+  timeShift+=delta;
+  updFinish();
+  // also update step eta in card
+  const eta=document.getElementById('cc-eta');
+  if(eta)eta.textContent='~ finishes '+fTimeFromNow(sLeft);
+}
+
+// ─── Init ──────────────────────────────────────────────────────────────────
+function init(){setupPWA();renderDays();renderPrev();}
+
+function renderDays(){
+  document.getElementById('day-row').innerHTML=DAYS.map(d=>`<button class="day-pill ${d.id===cDay?'active':''} ${GYM.includes(d.id)?'gym':''}" onclick="setDay('${d.id}')">${d.l}</button>`).join('');
+}
+
+function renderPrev(){
+  const steps=cTime==='morning'?getMorning(cDay,cMode):getNight(cDay,cMode);
+  const tot=steps.reduce((a,s)=>a+s.duration,0);
+  const mins=Math.round(tot/60);
+  const dobj=DAYS.find(d=>d.id===cDay);
+  const gym=GYM.includes(cDay);
+  document.getElementById('sc-dur').textContent=mins+' min';
+  document.getElementById('sc-type').textContent=cTime==='morning'?(gym?dobj.f+' · Gym Day 💪':dobj.f+' · Rest Day'):dobj.f+' · '+nightTheme(cDay);
+  const phases={};
+  steps.forEach(s=>{if(!phases[s.phase])phases[s.phase]=[];phases[s.phase].push(s);});
+  let h='';
+  Object.entries(phases).forEach(([ph,arr])=>{
+    h+=`<div class="ph"><div class="phl"></div><div class="phn">${ph}</div><div class="phl"></div></div>`;
+    arr.forEach(s=>{
+      const dl=s.duration>0?(s.duration>=60?Math.round(s.duration/60)+'m':s.duration+'s'):'';
+      h+=`<div class="srow"><div class="srchk">&#10022;</div><div class="src"><div class="srn">${s.name}</div><div class="srd">${s.detail.substring(0,65)}${s.detail.length>65?'...':''}</div></div><div class="srdur">${dl}</div></div>`;
+    });
+  });
+  document.getElementById('preview').innerHTML=h;
+}
+
+function setTime(t){cTime=t;document.getElementById('tab-m').classList.toggle('active',t==='morning');document.getElementById('tab-n').classList.toggle('active',t==='night');renderPrev();}
+function setDay(d){cDay=d;renderDays();renderPrev();}
+function setMode(md){cMode=md;['full','soft','bare'].forEach(x=>document.getElementById('mode-'+x).classList.toggle('active',x===md));renderPrev();}
+
+function startR(){
+  aSteps=cTime==='morning'?getMorning(cDay,cMode):getNight(cDay,cMode);
+  sIdx=0;sLeft=0;sTotal=0;timeShift=0;sTime=new Date();isRun=true;
+  const dobj=DAYS.find(d=>d.id===cDay);
+  const ml={full:'Full Slay 👑',soft:'Soft Girl 🌸',bare:'Bare Min 🕯️'}[cMode];
+  document.getElementById('av-meta').textContent=dobj.f+' · '+ml;
+  document.getElementById('av-rn').textContent=(cTime==='morning'?'☀️ Morning':'🌙 Night')+' Ritual';
+  document.getElementById('av').classList.add('vis');
+  document.getElementById('dscr').classList.remove('vis');
+  document.querySelector('.aaw').style.display='';
+  renderAll();loadStep(0);
+}
+
+function loadStep(i){
+  if(i>=aSteps.length){finish();return;}
+  sIdx=i;
+  const step=aSteps[i];
+  const pct=(i/aSteps.length)*100;
+  document.getElementById('av-pf').style.width=pct+'%';
+  document.getElementById('av-sc').textContent='Step '+(i+1)+' of '+aSteps.length;
+  if(step.timed&&step.duration>0){
+    startTick(step.duration);
+  }else{
+    clearTick();
+    sLeft=0;
+  }
+  updFinish();
+  renderCard(step);
+  renderAll();
+}
+
+function renderCard(step){
+  const isTimed=step.timed&&step.duration>0;
+  const c=2*Math.PI*46;
+  const etaTxt=isTimed?'~ finishes '+fTimeFromNow(sLeft):'~ ritual ends '+fTimeFromNow(remSecs());
+  document.getElementById('ccw').innerHTML=`
+    <div class="cc fi">
+      <div class="cc-ph">${step.phase}</div>
+      <div class="cc-nm">${step.name}</div>
+      <div class="cc-eta" id="cc-eta">${etaTxt}</div>
+      <div class="cc-dt">${step.detail}</div>
+      ${isTimed?`<div class="rw"><div class="rc pls" id="rc"><svg width="108" height="108" viewBox="0 0 108 108"><circle class="rbg" cx="54" cy="54" r="46"/><circle class="rfg" id="rfg" cx="54" cy="54" r="46" stroke-dasharray="${c}" stroke-dashoffset="0"/></svg><div class="ri"><div class="rd" id="rd">${fmt(step.duration)}</div><div class="ru">left</div></div></div></div>`:`<button class="mbdb" onclick="nxt()">&#10003; Done &mdash; Next Step</button>`}
+      <div class="ccc">
+        <button class="cb" onclick="prv()" ${sIdx===0?'disabled':''}>&#8592; Back</button>
+        ${isTimed?`<button class="cb pri" id="pb" onclick="togP()">&#9208; Pause</button>`:'<div></div>'}
+        <button class="cb" onclick="nxt()">Skip &#8594;</button>
+      </div>
+    </div>`;
+}
+
+function renderAll(){
+  document.getElementById('av-list').innerHTML=aSteps.map((s,i)=>{
+    const dn=i<sIdx,cur=i===sIdx;
+    const dl=s.duration>0?(s.duration>=60?Math.round(s.duration/60)+'m':s.duration+'s'):'';
+    return`<div class="srow ${dn?'done':''} ${cur?'cur':''}"><div class="srchk">${dn?'&#10003;':''}</div><div class="src"><div class="srn">${s.name}</div><div class="srd">${s.phase}</div></div><div class="srdur">${dl}</div></div>`;
+  }).join('');
+  const els=document.querySelectorAll('#av-list .srow');
+  if(els[sIdx])setTimeout(()=>els[sIdx].scrollIntoView({behavior:'smooth',block:'nearest'}),80);
+}
+
+function startTick(d){
+  clearTick();sTotal=d;sLeft=d;isRun=true;updRing();
+  tInt=setInterval(()=>{
+    if(!isRun)return;
+    sLeft--;updRing();
+    if(sLeft<=0){clearTick();if(navigator.vibrate)navigator.vibrate([200,100,200]);setTimeout(nxt,1200);}
+  },1000);
+}
+
+function updRing(){
+  const d=document.getElementById('rd'),fg=document.getElementById('rfg');
+  if(!d||!fg)return;
+  d.textContent=fmt(sLeft);
+  const c=2*Math.PI*46;
+  fg.style.strokeDashoffset=c*(1-sLeft/sTotal);
+  fg.classList.toggle('warn',sLeft<=15&&sLeft>0);
+  updFinish();
+  // update per-step eta
+  const eta=document.getElementById('cc-eta');
+  if(eta)eta.textContent='~ finishes '+fTimeFromNow(sLeft);
+}
+
+function clearTick(){if(tInt){clearInterval(tInt);tInt=null;}}
+function togP(){isRun=!isRun;const b=document.getElementById('pb');if(b)b.textContent=isRun?'⏸ Pause':'▶ Resume';}
+function nxt(){clearTick();loadStep(sIdx+1);}
+function prv(){if(sIdx===0)return;clearTick();loadStep(sIdx-1);}
+function remT(){const sl=remSecs();return'~'+Math.ceil(sl/60)+' min left';}
+function fmt(s){const m=Math.floor(s/60),sc=s%60;return m>0?m+':'+sc.toString().padStart(2,'0'):'0:'+sc.toString().padStart(2,'0');}
+
+function finish(){
+  clearTick();isRun=false;
+  document.getElementById('ccw').innerHTML='';
+  document.querySelector('.aaw').style.display='none';
+  document.getElementById('av-pf').style.width='100%';
+  const now=new Date();let h=now.getHours(),mi=now.getMinutes();
+  const ap=h>=12?'PM':'AM';h=h%12||12;
+  const mins=Math.round((now-sTime)/60000);
+  document.getElementById('dsv1').textContent=h+':'+mi.toString().padStart(2,'0')+' '+ap;
+  document.getElementById('dsv2').textContent=mins;
+  document.getElementById('dsv3').textContent=aSteps.length;
+  const gym=GYM.includes(cDay);
+  document.getElementById('de').textContent=cTime==='morning'?(gym?'💪':'☀️'):'🌙';
+  document.getElementById('dsb').textContent=cTime==='morning'
+    ?(gym?'You trained and glowed. That is the whole vision board in one morning.':'Morning ritual complete. You are that girl. Every single day.')
+    :'Night ritual done. Your skin is working while you sleep. You showed up for yourself completely. 🖤';
+  document.getElementById('dscr').classList.add('vis');
+}
+
+function exitR(){
+  clearTick();isRun=false;
+  document.getElementById('av').classList.remove('vis');
+  document.getElementById('dscr').classList.remove('vis');
+  document.querySelector('.aaw').style.display='';
+  renderPrev();
+}
+
+init();
+</script>
+</body>
+</html>
